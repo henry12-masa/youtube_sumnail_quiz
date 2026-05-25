@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTubeサムネ判定クイズ</title>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8398161859137802"
+ crossorigin="anonymous"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:linear-gradient(135deg,#111827,#7f1d1d);
+  color:#fff;
+}
+header{
+  text-align:center;
+  padding:28px 16px;
+  background:linear-gradient(135deg,#dc2626,#111827);
+}
+header h1{margin:0;font-size:30px}
+header p{opacity:.9}
+.container{
+  max-width:900px;
+  margin:auto;
+  padding:18px;
+}
+.card{
+  background:#fff;
+  color:#111;
+  border-radius:22px;
+  padding:22px;
+  box-shadow:0 18px 40px rgba(0,0,0,.35);
+}
+.status{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:14px;
+  font-weight:bold;
+}
+.thumb{
+  background:#111827;
+  color:#fff;
+  border-radius:18px;
+  padding:18px;
+  min-height:240px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+  border:6px solid #ef4444;
+}
+.badge{
+  position:absolute;
+  top:12px;
+  left:12px;
+  background:#ef4444;
+  color:#fff;
+  padding:6px 12px;
+  border-radius:999px;
+  font-weight:bold;
+}
+.time{
+  position:absolute;
+  right:12px;
+  bottom:12px;
+  background:#000;
+  padding:5px 9px;
+  border-radius:6px;
+  font-size:14px;
+}
+.thumb h2{
+  font-size:36px;
+  line-height:1.15;
+  margin:20px 0 10px;
+  text-shadow:3px 3px 0 #000;
+}
+.thumb p{
+  font-size:18px;
+  margin:0;
+  opacity:.9;
+}
+.question{
+  margin:22px 0 14px;
+  font-size:20px;
+  font-weight:bold;
+}
+.choices{
+  display:grid;
+  gap:12px;
+}
+button{
+  border:none;
+  border-radius:14px;
+  padding:15px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+  background:#f3f4f6;
+}
+button:hover{background:#fee2e2}
+.correct{background:#22c55e!important;color:#fff}
+.wrong{background:#ef4444!important;color:#fff}
+.explain{
+  margin-top:16px;
+  padding:14px;
+  border-radius:14px;
+  background:#fef3c7;
+  display:none;
+}
+.next{
+  margin-top:16px;
+  background:#dc2626;
+  color:#fff;
+  width:100%;
+}
+.result{
+  display:none;
+  text-align:center;
+}
+.ad{
+  margin:24px 0;
+  background:#fff;
+  border-radius:16px;
+  padding:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>YouTubeサムネ判定クイズ</h1>
+  <p>クリックされやすいサムネはどっち？</p>
+</header>
+
+<div class="container">
+
+  <div class="ad">
+    <!-- UIゲーム -->
+    <ins class="adsbygoogle"
+      style="display:block"
+      data-ad-client="ca-pub-8398161859137802"
+      data-ad-slot="6325875393"
+      data-ad-format="auto"
+      data-full-width-responsive="true"></ins>
+    <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </div>
+
+  <div class="card" id="quizBox">
+    <div class="status">
+      <div id="count">1 / 10</div>
+      <div id="score">正解 0</div>
+    </div>
+
+    <div class="thumb" id="thumb">
+      <div class="badge">検証</div>
+      <h2 id="thumbTitle"></h2>
+      <p id="thumbSub"></p>
+      <div class="time">10:24</div>
+    </div>
+
+    <div class="question" id="question"></div>
+    <div class="choices" id="choices"></div>
+
+    <div class="explain" id="explain"></div>
+    <button class="next" id="nextBtn" style="display:none;">次の問題へ</button>
+  </div>
+
+  <div class="card result" id="resultBox">
+    <h2>結果発表</h2>
+    <p id="finalScore"></p>
+    <p id="rankText"></p>
+    <button onclick="restart()">もう一度プレイ</button>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    title:"月5万円稼ぐ方法",
+    sub:"初心者向け副業",
+    q:"このサムネの改善点は？",
+    choices:["数字をもっと具体的にする","文字を小さくする","背景を暗くする","情報を増やす"],
+    answer:0,
+    exp:"『月5万円』は良いですが、『3ヶ月で月5万円』など期間を入れるとさらに強くなります。"
+  },
+  {
+    title:"知らないと損",
+    sub:"税金の話",
+    q:"クリック率を上げやすい追加要素は？",
+    choices:["誰に向けた話か入れる","英語にする","装飾を全部消す","タイトルを長くする"],
+    answer:0,
+    exp:"『会社員は知らないと損』のように対象者を入れると、自分ごと化しやすいです。"
+  },
+  {
+    title:"最悪のNG習慣",
+    sub:"人生変わる",
+    q:"このサムネが強い理由は？",
+    choices:["ネガティブ訴求で気になる","情報が少なすぎる","色が地味だから","専門用語が多いから"],
+    answer:0,
+    exp:"『最悪』『NG』などは危機感を作り、続きを見たくさせる効果があります。"
+  },
+  {
+    title:"ブログで稼ぐ",
+    sub:"完全解説",
+    q:"よりクリックされやすい文言は？",
+    choices:["ブログで稼ぐ5ステップ","ブログについて説明します","副業の話","インターネット活用法"],
+    answer:0,
+    exp:"具体的な数字と手順感がある『5ステップ』はクリックされやすいです。"
+  },
+  {
+    title:"これ買うな",
+    sub:"Amazon商品レビュー",
+    q:"このサムネの注意点は？",
+    choices:["理由がわかる一言を足す","もっと文字を増やす","商品名を全部入れる","画像をなくす"],
+    answer:0,
+    exp:"『これ買うな』だけだと強いですが、『後悔した理由』などを入れると納得感が出ます。"
+  },
+  {
+    title:"貯金ゼロから脱出",
+    sub:"お金の勉強",
+    q:"このサムネに合う表情・画像は？",
+    choices:["驚き・焦りの表情","無表情","風景写真","関係ない料理写真"],
+    answer:0,
+    exp:"感情が伝わる顔やイラストは、サムネの反応を高めやすいです。"
+  },
+  {
+    title:"誰でもできる",
+    sub:"AI活用術",
+    q:"弱いポイントは？",
+    choices:["内容が少し抽象的","色が派手すぎる","時間が短い","文字が赤い"],
+    answer:0,
+    exp:"『誰でもできる』は便利ですが抽象的なので、『1日10分』など具体性があると強くなります。"
+  },
+  {
+    title:"9割が間違える",
+    sub:"常識クイズ",
+    q:"このサムネがクリックされやすい理由は？",
+    choices:["挑戦したくなるから","答えが書いてあるから","難しすぎるから","文字が少ないから"],
+    answer:0,
+    exp:"『9割が間違える』は視聴者の挑戦心を刺激します。"
+  },
+  {
+    title:"やってはいけない節約",
+    sub:"お金が減る原因",
+    q:"一番良い改善案は？",
+    choices:["『逆に損する』を入れる","文字を全部英語にする","背景だけにする","説明文を長くする"],
+    answer:0,
+    exp:"『節約なのに損する』という矛盾があると、気になってクリックされやすくなります。"
+  },
+  {
+    title:"再生数が伸びない理由",
+    sub:"YouTube初心者",
+    q:"このサムネで良い点は？",
+    choices:["悩みが明確","文字が多すぎる","対象者が不明","テーマが広すぎる"],
+    answer:0,
+    exp:"『再生数が伸びない』という悩みが明確なので、対象者に刺さりやすいです。"
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+const countEl = document.getElementById("count");
+const scoreEl = document.getElementById("score");
+const titleEl = document.getElementById("thumbTitle");
+const subEl = document.getElementById("thumbSub");
+const questionEl = document.getElementById("question");
+const choicesEl = document.getElementById("choices");
+const explainEl = document.getElementById("explain");
+const nextBtn = document.getElementById("nextBtn");
+const quizBox = document.getElementById("quizBox");
+const resultBox = document.getElementById("resultBox");
+
+function loadQuestion(){
+  answered = false;
+  const q = questions[current];
+
+  countEl.textContent = `${current + 1} / ${questions.length}`;
+  scoreEl.textContent = `正解 ${score}`;
+  titleEl.textContent = q.title;
+  subEl.textContent = q.sub;
+  questionEl.textContent = q.q;
+  choicesEl.innerHTML = "";
+  explainEl.style.display = "none";
+  nextBtn.style.display = "none";
+
+  q.choices.forEach((choice,index)=>{
+    const btn = document.createElement("button");
+    btn.textContent = choice;
+    btn.onclick = () => checkAnswer(btn,index);
+    choicesEl.appendChild(btn);
+  });
+}
+
+function checkAnswer(btn,index){
+  if(answered) return;
+  answered = true;
+
+  const q = questions[current];
+  const buttons = choicesEl.querySelectorAll("button");
+
+  buttons.forEach((b,i)=>{
+    if(i === q.answer) b.classList.add("correct");
+  });
+
+  if(index === q.answer){
+    score++;
+    scoreEl.textContent = `正解 ${score}`;
+  }else{
+    btn.classList.add("wrong");
+  }
+
+  explainEl.textContent = q.exp;
+  explainEl.style.display = "block";
+  nextBtn.style.display = "block";
+
+  setTimeout(()=>{
+    nextQuestion();
+  },1800);
+}
+
+function nextQuestion(){
+  current++;
+  if(current >= questions.length){
+    showResult();
+  }else{
+    loadQuestion();
+  }
+}
+
+nextBtn.onclick = nextQuestion;
+
+function showResult(){
+  quizBox.style.display = "none";
+  resultBox.style.display = "block";
+
+  document.getElementById("finalScore").textContent =
+    `${questions.length}問中 ${score}問 正解！`;
+
+  let rank = "";
+  if(score >= 9) rank = "サムネ職人レベル！かなりクリックされる感覚があります。";
+  else if(score >= 6) rank = "かなり良いです。あと少しで伸びるサムネを作れます。";
+  else if(score >= 3) rank = "基本はOK。数字・感情・具体性を意識すると伸びます。";
+  else rank = "まずは『誰向け・何が得られる・なぜ気になるか』を意識しましょう。";
+
+  document.getElementById("rankText").textContent = rank;
+}
+
+function restart(){
+  current = 0;
+  score = 0;
+  quizBox.style.display = "block";
+  resultBox.style.display = "none";
+  loadQuestion();
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
